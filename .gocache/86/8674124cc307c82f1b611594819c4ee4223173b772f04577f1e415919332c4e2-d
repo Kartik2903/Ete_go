@@ -1,0 +1,4 @@
+=== RUN   TestLoginPageSetsCSRFCookie
+--- PASS: TestLoginPageSetsCSRFCookie (8.70s)
+PASS
+ok  	logmerge/web	8.850s

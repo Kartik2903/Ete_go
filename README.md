@@ -36,9 +36,21 @@ A modular, concurrent log processing tool written in Go. This application featur
 
 ## Usage
 
+All commands below assume you are in the project root:
+
+```bash
+cd /path/to/LogAggregator
+```
+
 ### CLI Mode
 
 Process log files and display them in the terminal:
+
+```bash
+go run ./cmd/logmerge --file logs/app.log --file logs/server.log --level WARN --stats
+```
+
+Or, if you already built the binary:
 
 ```bash
 ./logmerge --file logs/app.log --file logs/server.log --level WARN --stats
@@ -57,6 +69,12 @@ Process log files and display them in the terminal:
 ### Web Mode
 
 Launch the interactive web dashboard:
+
+```bash
+go run ./cmd/logmerge --file logs/app.log --file logs/server.log --web --port 8080 --password "secret" --viewer-password "viewer-secret"
+```
+
+Or, with the built binary:
 
 ```bash
 ./logmerge --file logs/app.log --file logs/server.log --web --port 8080 --password "secret" --viewer-password "viewer-secret"
@@ -85,6 +103,15 @@ Run the dashboard:
 docker run --rm -p 8080:8080 -v "$PWD/logs:/logs:ro" logaggregator \
   --file /logs/app.log --file /logs/server.log --web --port 8080 --password "secret"
 ```
+
+If you get `docker: command not found`, Docker is not installed or is not available on your `PATH`. In that case, run the project directly with Go:
+
+```bash
+go mod download
+go run ./cmd/logmerge --file logs/app.log --file logs/server.log --web --port 8080 --password "secret"
+```
+
+Note: the container command is `docker`, not `docket`.
 
 ## Testing
 

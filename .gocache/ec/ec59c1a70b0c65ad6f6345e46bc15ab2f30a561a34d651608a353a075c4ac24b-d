@@ -1,0 +1,31 @@
+=== RUN   TestRegisterAndAuthenticate
+=== RUN   TestRegisterAndAuthenticate/correct_credentials
+=== RUN   TestRegisterAndAuthenticate/wrong_password
+=== RUN   TestRegisterAndAuthenticate/non-existent_user
+=== RUN   TestRegisterAndAuthenticate/empty_password
+=== RUN   TestRegisterAndAuthenticate/case-sensitive_password
+--- PASS: TestRegisterAndAuthenticate (7.07s)
+    --- PASS: TestRegisterAndAuthenticate/correct_credentials (1.04s)
+    --- PASS: TestRegisterAndAuthenticate/wrong_password (0.61s)
+    --- PASS: TestRegisterAndAuthenticate/non-existent_user (0.00s)
+    --- PASS: TestRegisterAndAuthenticate/empty_password (0.94s)
+    --- PASS: TestRegisterAndAuthenticate/case-sensitive_password (0.70s)
+=== RUN   TestDuplicateRegistration
+--- PASS: TestDuplicateRegistration (1.18s)
+=== RUN   TestBcryptUniqueSalts
+--- PASS: TestBcryptUniqueSalts (6.90s)
+=== RUN   TestRoleLookup
+--- PASS: TestRoleLookup (0.63s)
+=== RUN   TestSessionManagement
+--- PASS: TestSessionManagement (0.00s)
+=== RUN   TestSessionExpiry
+--- PASS: TestSessionExpiry (0.00s)
+=== RUN   TestPrintHash
+
+  Password:    mySecret123
+  Bcrypt Hash: $2a$12$oCFON3rTIsIXvK001dn4W.40KsD6rN8r8CNE05t5B77.iF2ua6B7C
+  Hash Again:  $2a$12$Y3ulW4BIHwiRQAl3rZRWUeuCaD12AlGDMDDUWsYgBFJTCk69HK6IG
+  Same hash?   false
+--- PASS: TestPrintHash (2.77s)
+PASS
+ok  	logmerge/internal/auth	18.584s

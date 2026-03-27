@@ -1,0 +1,18 @@
+=== RUN   TestLoginPageSetsCSRFCookie
+--- PASS: TestLoginPageSetsCSRFCookie (5.97s)
+=== RUN   TestLoginRejectsInvalidCSRF
+--- PASS: TestLoginRejectsInvalidCSRF (1.53s)
+=== RUN   TestLoginSuccessSetsSessionCookieAndCurrentUser
+--- PASS: TestLoginSuccessSetsSessionCookieAndCurrentUser (8.95s)
+=== RUN   TestLogoutClearsSessionAndRedirects
+--- PASS: TestLogoutClearsSessionAndRedirects (4.89s)
+=== RUN   TestLoginRateLimitBlocksRepeatedFailures
+--- PASS: TestLoginRateLimitBlocksRepeatedFailures (2.91s)
+=== RUN   TestAdminSummaryRequiresAdminRole
+--- PASS: TestAdminSummaryRequiresAdminRole (7.66s)
+=== RUN   TestSignupRegistersViewerAndAllowsLogin
+--- PASS: TestSignupRegistersViewerAndAllowsLogin (3.56s)
+=== RUN   TestAdminAnalyticsRequiresAdminRoleAndReturnsComputedMetrics
+--- PASS: TestAdminAnalyticsRequiresAdminRoleAndReturnsComputedMetrics (3.14s)
+PASS
+ok  	logmerge/web	38.759s

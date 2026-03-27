@@ -1,0 +1,5 @@
+# test log
+stat web/static
+stat static
+open web/static/login.html
+open static/login.html

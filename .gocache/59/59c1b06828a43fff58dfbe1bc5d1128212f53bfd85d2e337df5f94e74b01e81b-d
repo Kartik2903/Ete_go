@@ -1,0 +1,3 @@
+./auth.go
+./auth_test.go
+./hash_demo_test.go
