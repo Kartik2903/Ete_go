@@ -5,6 +5,7 @@ package auth
 
 import (
 	"testing"
+	"time"
 )
 
 // Test user registration and authentication with bcrypt.
@@ -12,7 +13,7 @@ func TestRegisterAndAuthenticate(t *testing.T) {
 	store := NewUserStore()
 
 	// Register a user — password gets bcrypt-hashed internally
-	err := store.RegisterUser("admin", "securePassword123")
+	err := store.RegisterUserWithRole("admin", "securePassword123", RoleAdmin)
 	if err != nil {
 		t.Fatalf("RegisterUser failed: %v", err)
 	}
@@ -46,7 +47,7 @@ func TestRegisterAndAuthenticate(t *testing.T) {
 func TestDuplicateRegistration(t *testing.T) {
 	store := NewUserStore()
 
-	err := store.RegisterUser("admin", "password1")
+	err := store.RegisterUserWithRole("admin", "password1", RoleAdmin)
 	if err != nil {
 		t.Fatalf("first registration failed: %v", err)
 	}
@@ -62,12 +63,12 @@ func TestDuplicateRegistration(t *testing.T) {
 func TestBcryptUniqueSalts(t *testing.T) {
 	store := NewUserStore()
 
-	_ = store.RegisterUser("user1", "samePassword")
-	_ = store.RegisterUser("user2", "samePassword")
+	_ = store.RegisterUserWithRole("user1", "samePassword", RoleViewer)
+	_ = store.RegisterUserWithRole("user2", "samePassword", RoleViewer)
 
 	store.mu.RLock()
-	hash1 := store.users["user1"]
-	hash2 := store.users["user2"]
+	hash1 := store.users["user1"].PasswordHash
+	hash2 := store.users["user2"].PasswordHash
 	store.mu.RUnlock()
 
 	if hash1 == hash2 {
@@ -83,9 +84,24 @@ func TestBcryptUniqueSalts(t *testing.T) {
 	}
 }
 
+func TestRoleLookup(t *testing.T) {
+	store := NewUserStore()
+	if err := store.RegisterUserWithRole("viewer", "viewerPass", RoleViewer); err != nil {
+		t.Fatalf("RegisterUserWithRole failed: %v", err)
+	}
+
+	role, ok := store.RoleForUser("viewer")
+	if !ok {
+		t.Fatal("expected viewer role to exist")
+	}
+	if role != RoleViewer {
+		t.Fatalf("expected role %q, got %q", RoleViewer, role)
+	}
+}
+
 // Test session management
 func TestSessionManagement(t *testing.T) {
-	sm := NewSessionManager()
+	sm := NewSessionManagerWithTTL(30 * time.Minute)
 
 	// Create session
 	token, err := sm.CreateSession("admin")
@@ -117,5 +133,26 @@ func TestSessionManagement(t *testing.T) {
 	_, valid = sm.ValidateSession(token)
 	if valid {
 		t.Error("session should be invalid after destruction")
+	}
+}
+
+func TestSessionExpiry(t *testing.T) {
+	sm := NewSessionManagerWithTTL(2 * time.Minute)
+	now := time.Date(2026, 3, 27, 10, 0, 0, 0, time.UTC)
+	sm.now = func() time.Time { return now }
+
+	token, err := sm.CreateSession("admin")
+	if err != nil {
+		t.Fatalf("CreateSession failed: %v", err)
+	}
+
+	now = now.Add(90 * time.Second)
+	if username, valid := sm.ValidateSession(token); !valid || username != "admin" {
+		t.Fatalf("session should still be valid, got valid=%v username=%q", valid, username)
+	}
+
+	now = now.Add(3 * time.Minute)
+	if _, valid := sm.ValidateSession(token); valid {
+		t.Fatal("session should expire after ttl")
 	}
 }

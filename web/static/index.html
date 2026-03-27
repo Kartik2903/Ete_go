@@ -119,6 +119,26 @@
             color: var(--success);
         }
 
+        .action-btn {
+            padding: 8px 14px;
+            border-radius: 999px;
+            border: 1px solid var(--border);
+            background: var(--bg-secondary);
+            color: var(--text-primary);
+            font-family: 'Inter', sans-serif;
+            font-size: 13px;
+            cursor: pointer;
+            transition: border-color 0.2s, transform 0.1s;
+        }
+
+        .action-btn:hover {
+            border-color: var(--accent);
+        }
+
+        .action-btn:active {
+            transform: scale(0.98);
+        }
+
         .status-dot {
             width: 8px; height: 8px;
             background: var(--success);
@@ -144,6 +164,157 @@
             grid-template-columns: repeat(4, 1fr);
             gap: 16px;
             margin-bottom: 24px;
+        }
+
+        .admin-panel {
+            display: none;
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 18px 20px;
+            margin-bottom: 24px;
+        }
+
+        .admin-panel.show {
+            display: block;
+        }
+
+        .admin-title {
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: var(--text-dim);
+            margin-bottom: 12px;
+        }
+
+        .admin-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 12px;
+        }
+
+        .admin-grid.analytics-grid {
+            grid-template-columns: repeat(4, 1fr);
+            margin-top: 12px;
+        }
+
+        .admin-metric {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-sm);
+            padding: 14px;
+        }
+
+        .admin-metric-label {
+            font-size: 11px;
+            color: var(--text-dim);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 6px;
+        }
+
+        .admin-metric-value {
+            color: var(--text-primary);
+            font-size: 14px;
+            line-height: 1.5;
+            word-break: break-word;
+        }
+
+        .admin-subtitle {
+            font-size: 11px;
+            color: var(--text-dim);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin: 18px 0 10px;
+        }
+
+        .chart-card {
+            margin-top: 14px;
+            background: var(--bg-secondary);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-sm);
+            padding: 16px;
+        }
+
+        .chart-bars {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(22px, 1fr));
+            gap: 10px;
+            align-items: end;
+            min-height: 170px;
+            margin-top: 12px;
+        }
+
+        .chart-bar {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .chart-bar-fill {
+            width: 100%;
+            min-height: 4px;
+            border-radius: 999px 999px 6px 6px;
+            background: linear-gradient(180deg, #38bdf8, #2563eb);
+            box-shadow: 0 10px 20px rgba(37, 99, 235, 0.18);
+        }
+
+        .chart-bar-label {
+            font-size: 10px;
+            color: var(--text-dim);
+            writing-mode: vertical-rl;
+            transform: rotate(180deg);
+            letter-spacing: 0.5px;
+        }
+
+        .distribution-list {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 12px;
+            margin-top: 12px;
+        }
+
+        .distribution-item {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-sm);
+            padding: 14px;
+        }
+
+        .distribution-head {
+            display: flex;
+            align-items: baseline;
+            justify-content: space-between;
+            gap: 12px;
+            margin-bottom: 8px;
+        }
+
+        .distribution-name {
+            font-size: 13px;
+            color: var(--text-secondary);
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .distribution-count {
+            font-size: 13px;
+            color: var(--text-primary);
+            font-variant-numeric: tabular-nums;
+        }
+
+        .distribution-track {
+            height: 8px;
+            border-radius: 999px;
+            background: rgba(148, 163, 184, 0.12);
+            overflow: hidden;
+        }
+
+        .distribution-fill {
+            height: 100%;
+            border-radius: inherit;
+            background: linear-gradient(90deg, #10b981, #06b6d4);
         }
 
         .stat-card {
@@ -403,6 +574,10 @@
             .log-table-header, .log-row { grid-template-columns: 1fr; gap: 4px; }
             .main { padding: 16px; }
             .header { padding: 16px; }
+            .admin-grid,
+            .admin-grid.analytics-grid,
+            .distribution-list { grid-template-columns: 1fr; }
+            .chart-bar-label { writing-mode: initial; transform: none; }
         }
     </style>
 </head>
@@ -419,10 +594,17 @@
                     </div>
                 </div>
                 <div class="header-actions">
-                    <div class="status-badge">
-                        <div class="status-dot"></div>
-                        Connected
+                    <div class="status-badge" id="user-badge">
+                        <span id="user-role">Role</span>
+                        <span id="user-name">guest</span>
                     </div>
+                    <div class="status-badge" id="status-badge">
+                        <div class="status-dot" id="status-dot"></div>
+                        <span id="status-text">Connecting</span>
+                    </div>
+                    <form method="GET" action="/logout">
+                        <button type="submit" class="action-btn">Sign Out</button>
+                    </form>
                 </div>
             </div>
         </header>
@@ -447,6 +629,24 @@
                     <div class="stat-value" id="stat-error">—</div>
                 </div>
             </div>
+
+            <section class="admin-panel" id="admin-panel">
+                <div class="admin-title">Admin Controls</div>
+                <div class="admin-grid">
+                    <div class="admin-metric">
+                        <div class="admin-metric-label">Users</div>
+                        <div class="admin-metric-value" id="admin-users">—</div>
+                    </div>
+                    <div class="admin-metric">
+                        <div class="admin-metric-label">Watched Files</div>
+                        <div class="admin-metric-value" id="admin-files">—</div>
+                    </div>
+                    <div class="admin-metric">
+                        <div class="admin-metric-label">Session TTL</div>
+                        <div class="admin-metric-value" id="admin-ttl">—</div>
+                    </div>
+                </div>
+            </section>
 
             <!-- Filter Bar -->
             <div class="filter-bar">
@@ -480,6 +680,9 @@
         // ─── State ───
         let currentLevel = '';
         let currentMatch = '';
+        let allEvents = [];
+        let stream;
+        let currentRole = 'viewer';
 
         // ─── Fetch logs from API ───
         async function fetchLogs() {
@@ -489,8 +692,13 @@
 
             try {
                 const res = await fetch(url);
+                if (res.redirected) {
+                    window.location.href = res.url;
+                    return;
+                }
                 const data = await res.json();
-                renderLogs(data.events || []);
+                allEvents = data.events || [];
+                renderLogs(filteredEvents());
             } catch (err) {
                 document.getElementById('log-list').innerHTML =
                     '<div class="empty-state"><div class="empty-state-icon">⚠️</div><p>Failed to load logs. Is the server running?</p></div>';
@@ -501,15 +709,63 @@
         async function fetchStats() {
             try {
                 const res = await fetch('/api/stats');
+                if (res.redirected) {
+                    window.location.href = res.url;
+                    return;
+                }
                 const data = await res.json();
-                const stats = data.stats;
-                document.getElementById('stat-total').textContent = stats.total_events || 0;
-                document.getElementById('stat-info').textContent = stats.level_counts?.INFO || 0;
-                document.getElementById('stat-warn').textContent = stats.level_counts?.WARN || 0;
-                document.getElementById('stat-error').textContent = stats.level_counts?.ERROR || 0;
+                updateStats(data.stats);
             } catch (err) {
                 // stats unavailable
             }
+        }
+
+        async function fetchCurrentUser() {
+            try {
+                const res = await fetch('/api/me');
+                if (res.redirected) {
+                    window.location.href = res.url;
+                    return;
+                }
+                const data = await res.json();
+                currentRole = data.role || 'viewer';
+                document.getElementById('user-role').textContent = currentRole.toUpperCase();
+                document.getElementById('user-name').textContent = data.username || 'unknown';
+                if (currentRole === 'admin') {
+                    fetchAdminSummary();
+                }
+            } catch (err) {
+                document.getElementById('user-role').textContent = 'AUTH';
+                document.getElementById('user-name').textContent = 'unknown';
+            }
+        }
+
+        async function fetchAdminSummary() {
+            try {
+                const res = await fetch('/api/admin/summary');
+                if (res.redirected) {
+                    window.location.href = res.url;
+                    return;
+                }
+                if (!res.ok) return;
+                const data = await res.json();
+                document.getElementById('admin-panel').classList.add('show');
+                document.getElementById('admin-users').textContent = Object.entries(data.users || {})
+                    .map(([name, role]) => `${name} (${role})`)
+                    .join(', ') || '—';
+                document.getElementById('admin-files').textContent = (data.watched_files || []).join(', ') || '—';
+                document.getElementById('admin-ttl').textContent = `${data.session_ttl_minutes || 0} minutes`;
+            } catch (err) {
+                // admin panel unavailable
+            }
+        }
+
+        function updateStats(stats) {
+            if (!stats) return;
+            document.getElementById('stat-total').textContent = stats.total_events || 0;
+            document.getElementById('stat-info').textContent = stats.level_counts?.INFO || 0;
+            document.getElementById('stat-warn').textContent = stats.level_counts?.WARN || 0;
+            document.getElementById('stat-error').textContent = stats.level_counts?.ERROR || 0;
         }
 
         // ─── Render log rows ───
@@ -541,6 +797,55 @@
                     </div>
                 `;
             }).join('');
+        }
+
+        function filteredEvents() {
+            return allEvents.filter(event => {
+                const levelStr = levelName(event.level);
+                const levelMatch = !currentLevel || levelStr === currentLevel;
+                const text = `${event.message || ''} ${event.source || ''}`.toLowerCase();
+                const keywordMatch = !currentMatch || text.includes(currentMatch.toLowerCase());
+                return levelMatch && keywordMatch;
+            });
+        }
+
+        function connectStream() {
+            if (stream) {
+                stream.close();
+            }
+
+            stream = new EventSource('/api/stream');
+            setConnectionState('connecting');
+
+            stream.addEventListener('ready', () => {
+                setConnectionState('connected');
+            });
+
+            stream.addEventListener('log', (message) => {
+                const payload = JSON.parse(message.data);
+                if (payload.event) {
+                    allEvents.push(payload.event);
+                    allEvents.sort((a, b) => new Date(a.timestamp) - new Date(b.timestamp));
+                    renderLogs(filteredEvents());
+                }
+                updateStats(payload.stats);
+            });
+
+            stream.onerror = async () => {
+                setConnectionState('reconnecting');
+            };
+        }
+
+        function setConnectionState(state) {
+            const badge = document.getElementById('status-badge');
+            const text = document.getElementById('status-text');
+            badge.style.background = state === 'connected'
+                ? 'rgba(16, 185, 129, 0.1)'
+                : 'rgba(245, 158, 11, 0.12)';
+            badge.style.borderColor = state === 'connected'
+                ? 'rgba(16, 185, 129, 0.3)'
+                : 'rgba(245, 158, 11, 0.3)';
+            text.textContent = state === 'connected' ? 'Connected' : 'Reconnecting';
         }
 
         // ─── Map numeric level to string ───
@@ -576,7 +881,7 @@
                     btn.classList.add('active-' + level.toLowerCase());
                 }
 
-                fetchLogs();
+                renderLogs(filteredEvents());
             });
         });
 
@@ -586,13 +891,15 @@
             clearTimeout(searchTimeout);
             searchTimeout = setTimeout(() => {
                 currentMatch = e.target.value.trim();
-                fetchLogs();
+                renderLogs(filteredEvents());
             }, 300);
         });
 
         // ─── Initial load ───
         fetchStats();
         fetchLogs();
+        fetchCurrentUser();
+        connectStream();
     </script>
 </body>
 </html>

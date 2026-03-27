@@ -6,10 +6,14 @@ package main
 // Demonstrates: flag package, modular integration, concurrent pipeline.
 
 import (
+	"context"
 	"flag"
 	"fmt"
+	"log/slog"
 	"os"
+	"os/signal"
 	"strings"
+	"syscall"
 	"time"
 
 	"logmerge/internal/config"
@@ -34,6 +38,7 @@ func main() {
 	var webMode bool
 	var webPort int
 	var webPassword string
+	var webViewerPassword string
 
 	// LAB 7: CLI flags using the flag package
 	levelStr := flag.String("level", "INFO", "Minimum log level (INFO, WARN, ERROR)")
@@ -46,6 +51,7 @@ func main() {
 	flag.BoolVar(&webMode, "web", false, "Launch web dashboard instead of CLI output")
 	flag.IntVar(&webPort, "port", 8080, "Port for the web dashboard (default: 8080)")
 	flag.StringVar(&webPassword, "password", "", "Password to protect the web dashboard (uses bcrypt hashing)")
+	flag.StringVar(&webViewerPassword, "viewer-password", "", "Optional password for the built-in read-only viewer account")
 
 	// LAB 7: flag.Func for repeatable --file flags
 	flag.Func("file", "Log file path (can be specified multiple times)", func(v string) error {
@@ -95,9 +101,15 @@ func main() {
 	// Web mode: launch dashboard and exit
 	// ============================================================
 	if webMode {
-		server := web.NewServer(files, webPassword)
-		if err := server.Start(webPort); err != nil {
-			fmt.Println("Web server error:", err)
+		logger := slog.New(slog.NewTextHandler(os.Stdout, &slog.HandlerOptions{
+			Level: slog.LevelInfo,
+		}))
+		ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
+		defer stop()
+
+		server := web.NewServer(files, webPassword, webViewerPassword, logger)
+		if err := server.Start(ctx, webPort); err != nil {
+			logger.Error("web server error", "error", err)
 			os.Exit(1)
 		}
 		return

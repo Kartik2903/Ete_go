@@ -121,6 +121,35 @@
             display: block;
         }
 
+        .tabs {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+            margin-bottom: 20px;
+            padding: 6px;
+            background: rgba(10, 14, 23, 0.8);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+        }
+
+        .tab-btn {
+            border: none;
+            background: transparent;
+            color: var(--text-dim);
+            border-radius: 8px;
+            padding: 10px 12px;
+            font: inherit;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .tab-btn.active {
+            color: var(--text-primary);
+            background: rgba(59, 130, 246, 0.16);
+            box-shadow: inset 0 0 0 1px rgba(59, 130, 246, 0.24);
+        }
+
         .form-group {
             margin-bottom: 20px;
         }
@@ -190,43 +219,93 @@
         .security-note span {
             color: var(--text-secondary);
         }
+
+        .auth-form {
+            display: none;
+        }
+
+        body.mode-login .auth-form.login-form,
+        body.mode-signup .auth-form.signup-form {
+            display: block;
+        }
     </style>
 </head>
 
-<body>
+<body class="mode-{{.Mode}}">
     <div class="login-card">
         <div class="login-logo">
             <div class="login-logo-icon">🔐</div>
             <h1>LogAggregator</h1>
-            <p>Enter credentials to access the dashboard</p>
+            <p>Authenticate with JWT-backed access control</p>
         </div>
 
-        <div class="error-banner" id="error-banner">
-            Invalid username or password. Please try again.
+        <div class="tabs">
+            <button type="button" class="tab-btn{{if eq .Mode `login`}} active{{end}}" id="tab-login">Sign In</button>
+            <button type="button" class="tab-btn{{if eq .Mode `signup`}} active{{end}}" id="tab-signup">Create Account</button>
         </div>
 
-        <form method="POST" action="/login">
+        <form method="POST" action="/login" class="auth-form login-form">
+            <div class="error-banner{{if .LoginError}} show{{end}}">
+                {{.LoginError}}
+            </div>
+            <input type="hidden" name="csrf_token" value="{{.CSRFToken}}" />
             <div class="form-group">
-                <label class="form-label" for="username">Username</label>
-                <input type="text" class="form-input" id="username" name="username" placeholder="admin" value="admin"
+                <label class="form-label" for="login-username">Username</label>
+                <input type="text" class="form-input" id="login-username" name="username" placeholder="admin"
                     autocomplete="username" required />
             </div>
 
             <div class="form-group">
-                <label class="form-label" for="password">Password</label>
-                <input type="password" class="form-input" id="password" name="password" placeholder="Enter password"
+                <label class="form-label" for="login-password">Password</label>
+                <input type="password" class="form-input" id="login-password" name="password" placeholder="Enter password"
                     autocomplete="current-password" required autofocus />
             </div>
 
             <button type="submit" class="login-btn">Sign In</button>
         </form>
-    </div>
 
+        <form method="POST" action="/signup" class="auth-form signup-form">
+            <div class="error-banner{{if .SignupError}} show{{end}}">
+                {{.SignupError}}
+            </div>
+            <input type="hidden" name="csrf_token" value="{{.CSRFToken}}" />
+            <div class="form-group">
+                <label class="form-label" for="signup-username">Username</label>
+                <input type="text" class="form-input" id="signup-username" name="username" placeholder="new_viewer"
+                    autocomplete="username" required />
+            </div>
+
+            <div class="form-group">
+                <label class="form-label" for="signup-password">Password</label>
+                <input type="password" class="form-input" id="signup-password" name="password" placeholder="Minimum 8 characters"
+                    autocomplete="new-password" required />
+            </div>
+
+            <div class="form-group">
+                <label class="form-label" for="confirm-password">Confirm Password</label>
+                <input type="password" class="form-input" id="confirm-password" name="confirm_password" placeholder="Repeat password"
+                    autocomplete="new-password" required />
+            </div>
+
+            <button type="submit" class="login-btn">Create Viewer Account</button>
+        </form>
+
+        <div class="security-note">New signups receive the <span>viewer</span> role. Admin accounts stay server-managed.</div>
+    </div>
     <script>
-        // Show error banner if redirected with ?error=1
-        if (new URLSearchParams(window.location.search).get('error') === '1') {
-            document.getElementById('error-banner').classList.add('show');
+        const body = document.body;
+        const loginTab = document.getElementById('tab-login');
+        const signupTab = document.getElementById('tab-signup');
+
+        function setMode(mode) {
+            body.classList.remove('mode-login', 'mode-signup');
+            body.classList.add(`mode-${mode}`);
+            loginTab.classList.toggle('active', mode === 'login');
+            signupTab.classList.toggle('active', mode === 'signup');
         }
+
+        loginTab.addEventListener('click', () => setMode('login'));
+        signupTab.addEventListener('click', () => setMode('signup'));
     </script>
 </body>
 
