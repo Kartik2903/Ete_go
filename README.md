@@ -1,4 +1,4 @@
-# Ete_go — Log Aggregator
+# LogMerge
 
 A modular, concurrent log processing tool written in Go. Reads multiple log files in parallel using a goroutine-per-file fan-in pipeline, merges entries chronologically, filters by level/keyword/regex, and outputs to a color-coded CLI or a real-time web dashboard with role-based authentication, SSE live streaming, and admin analytics.
 
@@ -83,8 +83,8 @@ A modular, concurrent log processing tool written in Go. Reads multiple log file
 ## Getting Started
 
 ```bash
-git clone https://github.com/Kartik2903/Ete_go.git
-cd Ete_go
+git clone https://github.com/Kartik2903/LogMerge.git
+cd LogMerge
 go mod download
 go build -o logmerge ./cmd/logmerge
 ```
@@ -108,8 +108,8 @@ go build -o logmerge ./cmd/logmerge
 ### Docker
 
 ```bash
-docker build -t logaggregator .
-docker run --rm -p 8080:8080 -v "$PWD/logs:/logs:ro" logaggregator \
+docker build -t logmerge .
+docker run --rm -p 8080:8080 -v "$PWD/logs:/logs:ro" logmerge \
   --file /logs/app.log --file /logs/server.log --web --port 8080 --password "secret"
 ```
 
